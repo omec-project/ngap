@@ -649,7 +649,7 @@ func (pd *perBitData) parseSequenceOf(sizeExtensed bool, params fieldParameters,
 				return sliceContent, fmt.Errorf("SEQUENCE OF has more than %d components", maxElements)
 			}
 			perTraceFmt(2, "Decoding  \"SEQUENCE OF\" struct %s with len(%d)", elemType.Name(), numElements)
-			for j := uint64(0); j < numElements; j++ {
+			for range numElements {
 				elem := reflect.New(elemType).Elem()
 				if err := parseField(elem, pd, params); err != nil {
 					return sliceContent, err
@@ -680,7 +680,7 @@ func (pd *perBitData) parseSequenceOf(sizeExtensed bool, params fieldParameters,
 	perTraceFmt(2, "Decoding  \"SEQUENCE OF\" struct %s with len(%d)", elemType.Name(), numElements)
 	intNumElements := int(numElements)
 	sliceContent = reflect.MakeSlice(sliceType, intNumElements, intNumElements)
-	for i := 0; i < intNumElements; i++ {
+	for i := range intNumElements {
 		err := parseField(sliceContent.Index(i), pd, params)
 		if err != nil {
 			return sliceContent, err
@@ -858,11 +858,11 @@ func parseField(v reflect.Value, pd *perBitData, params fieldParameters) error {
 		var optionalPresents uint64
 
 		// pass tag for optional
-		for i := 0; i < structType.NumField(); i++ {
-			if structType.Field(i).PkgPath != "" {
-				return fmt.Errorf("struct contains unexported fields : %s", structType.Field(i).PkgPath)
+		for field := range structType.Fields() {
+			if field.PkgPath != "" {
+				return fmt.Errorf("struct contains unexported fields : %s", field.PkgPath)
 			}
-			tempParams := parseFieldParameters(structType.Field(i).Tag.Get("aper"))
+			tempParams := parseFieldParameters(field.Tag.Get("aper"))
 			// for optional flag
 			if tempParams.optional {
 				optionalCount++
